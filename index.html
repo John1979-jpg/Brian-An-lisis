@@ -195,7 +195,9 @@
         .leg-value.left { color: #10b981; }
         .leg-value.right { color: #3b82f6; }
         .leg-label { color: #94a3b8; font-size: 9px; margin-top: 2px; }
-        .leg-chart { width: 60px; height: 60px; }
+        .leg-chart { width: 50px; height: 50px; max-width: 50px; max-height: 50px; }
+        
+        #chartPiernas { max-width: 50px !important; max-height: 50px !important; }
         
         /* Habilidades */
         .skills-grid {
@@ -464,7 +466,7 @@
             .team-name { font-size: 16px; }
             
             .leg-value { font-size: 32px; }
-            .leg-chart { width: 80px; height: 80px; }
+            .leg-chart { width: 60px; height: 60px; max-width: 60px; max-height: 60px; }
         }
     </style>
 </head>
@@ -562,7 +564,9 @@
                             <div class="leg-value left">27%</div>
                             <div class="leg-label">Izquierda</div>
                         </div>
-                        <canvas id="chartPiernas" class="leg-chart"></canvas>
+                        <div style="width:50px;height:50px;flex-shrink:0;">
+                            <canvas id="chartPiernas" width="50" height="50"></canvas>
+                        </div>
                         <div class="leg-stat">
                             <div class="leg-value right">73%</div>
                             <div class="leg-label">Derecha</div>
@@ -870,7 +874,7 @@
                 datasets: [{ data: [27, 73], backgroundColor: ['#10b981', '#3b82f6'], borderWidth: 0 }]
             },
             options: {
-                responsive: true,
+                responsive: false,
                 maintainAspectRatio: true,
                 cutout: '55%',
                 plugins: { legend: { display: false } }
