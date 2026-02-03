@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Brian Garrido Rellán - Análisis Técnico</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #0f172a;
+            color: white;
+            min-height: 100vh;
+            line-height: 1.4;
+        }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 12px; }
+        
+        /* Cabecera */
+        .header {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            padding: 14px 0;
+            border-bottom: 1px solid #334155;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            flex-shrink: 0;
+        }
+        
+        .player-name { font-size: 15px; font-weight: 700; }
+        
+        .player-position {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: 500;
+            margin-top: 3px;
+        }
+        
+        /* Navegación escritorio */
+        .nav {
+            display: none;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid #334155;
+            padding: 10px 0;
+            position: sticky;
+            top: 72px;
+            z-index: 90;
+        }
+        
+        .nav-tabs { display: flex; gap: 6px; }
+        
+        .nav-tab {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        
+        .nav-tab:hover { background: rgba(51, 65, 85, 0.5); color: white; }
+        .nav-tab.active { background: #10b981; color: white; }
+        
+        /* Principal */
+        main { padding: 12px 0 90px; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* Tarjetas */
+        .card {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: white;
+        }
+        
+        /* Tarjeta de partido */
+        .match-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
+            text-align: center;
+            padding: 14px;
+        }
+        
+        .match-info { color: #94a3b8; font-size: 10px; margin-bottom: 10px; }
+        
+        .match-score {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        
+        .team-name { font-size: 13px; font-weight: 600; }
+        
+        .score {
+            padding: 6px 14px;
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            color: #10b981;
+        }
+        
+        .match-time { color: #64748b; font-size: 10px; }
+        
+        /* Cuadrícula de estadísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid rgba(51, 65, 85, 0.5);
+        }
+        
+        .stat-card.highlight {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05));
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        
+        .stat-label {
+            color: #94a3b8;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            font-weight: 500;
+        }
+        
+        .stat-value { font-size: 20px; font-weight: 700; margin-top: 2px; }
+        .stat-subtitle { color: #64748b; font-size: 9px; }
+        
+        /* Contenedor de gráfico - MÓVIL OPTIMIZADO */
+        .chart-container {
+            position: relative;
+            height: 140px;
+            margin: 6px 0;
+        }
+        
+        .chart-container.tiny { height: 100px; }
+        
+        /* Uso de piernas */
+        .leg-usage {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 8px 0;
+        }
+        
+        .leg-stat { text-align: center; }
+        .leg-value { font-size: 24px; font-weight: 700; }
+        .leg-value.left { color: #10b981; }
+        .leg-value.right { color: #3b82f6; }
+        .leg-label { color: #94a3b8; font-size: 9px; margin-top: 2px; }
+        .leg-chart { width: 60px; height: 60px; }
+        
+        /* Habilidades */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .skill-card {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            text-align: center;
+        }
+        
+        .skill-score { font-size: 26px; font-weight: 700; margin-bottom: 2px; }
+        .skill-score.green { color: #10b981; }
+        .skill-score.blue { color: #3b82f6; }
+        .skill-score.amber { color: #f59e0b; }
+        .skill-score.purple { color: #8b5cf6; }
+        
+        .skill-name { font-size: 10px; color: #94a3b8; font-weight: 500; }
+        .skill-detail { font-size: 8px; color: #64748b; margin-top: 2px; }
+        
+        /* Fortalezas y debilidades */
+        .sw-card {
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .sw-card.strength {
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        
+        .sw-card.weakness {
+            background: rgba(245, 158, 11, 0.05);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        
+        .sw-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .sw-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .strength .sw-icon { background: rgba(16, 185, 129, 0.2); }
+        .weakness .sw-icon { background: rgba(245, 158, 11, 0.2); }
+        
+        .sw-title { font-weight: 600; font-size: 12px; }
+        .strength .sw-title { color: #10b981; }
+        .weakness .sw-title { color: #f59e0b; }
+        
+        .sw-list { list-style: none; }
+        
+        .sw-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            margin-bottom: 6px;
+            font-size: 11px;
+            color: #cbd5e1;
+            line-height: 1.4;
+        }
+        
+        .sw-list li::before {
+            content: '';
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+        
+        .strength .sw-list li::before { background: #10b981; }
+        .weakness .sw-list li::before { background: #f59e0b; }
+        
+        /* Barras de progreso */
+        .progress-item { margin-bottom: 10px; }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+            font-size: 11px;
+        }
+        
+        .progress-label { color: #94a3b8; }
+        .progress-value { color: white; font-weight: 600; }
+        
+        .progress-bar {
+            height: 5px;
+            background: #334155;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill { height: 100%; border-radius: 3px; }
+        .progress-fill.green { background: #10b981; }
+        .progress-fill.blue { background: #3b82f6; }
+        .progress-fill.amber { background: #f59e0b; }
+        .progress-fill.purple { background: #8b5cf6; }
+        
+        /* Mejoras */
+        .improvement-item {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            margin-bottom: 8px;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .improvement-number {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        
+        .improvement-title { font-weight: 600; font-size: 12px; color: white; margin-bottom: 2px; }
+        .improvement-desc { font-size: 10px; color: #94a3b8; line-height: 1.4; }
+        
+        /* Perfil */
+        .profile-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.1));
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .profile-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+        .profile-text { color: #cbd5e1; font-size: 11px; line-height: 1.5; margin-bottom: 8px; }
+        .profile-text strong.green { color: #10b981; }
+        .profile-text strong.amber { color: #f59e0b; }
+        
+        /* Pie de página */
+        .footer {
+            text-align: center;
+            padding-top: 12px;
+            border-top: 1px solid #1e293b;
+            margin-top: 12px;
+        }
+        
+        .footer p { color: #64748b; font-size: 9px; }
+        .footer p:last-child { color: #475569; font-size: 8px; margin-top: 3px; }
+        
+        /* Estadísticas de pie */
+        .foot-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .foot-stat-card {
+            background: rgba(30, 41, 59, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .foot-stat-card.left { border: 1px solid rgba(16, 185, 129, 0.3); }
+        .foot-stat-card.right { border: 1px solid rgba(59, 130, 246, 0.3); }
+        
+        .foot-title { font-size: 10px; color: #94a3b8; margin-bottom: 6px; }
+        
+        .foot-stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+            font-size: 10px;
+        }
+        
+        .foot-stat-row span:first-child { color: #64748b; }
+        .foot-stat-row span:last-child { font-weight: 600; }
+        .foot-stat-card.left .foot-stat-row span:last-child { color: #10b981; }
+        .foot-stat-card.right .foot-stat-row span:last-child { color: #3b82f6; }
+        
+        /* Navegación móvil */
+        .mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.98);
+            border-top: 1px solid #334155;
+            padding: 4px 4px 8px;
+            z-index: 100;
+        }
+        
+        .mobile-nav-inner {
+            display: flex;
+            justify-content: space-around;
+            max-width: 360px;
+            margin: 0 auto;
+        }
+        
+        .mobile-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 5px 8px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        
+        .mobile-tab.active { background: #10b981; color: white; }
+        .mobile-tab svg { width: 16px; height: 16px; margin-bottom: 2px; }
+        
+        /* Escritorio */
+        @media (min-width: 768px) {
+            .container { padding: 0 20px; }
+            .header { padding: 20px 0; }
+            .avatar { width: 56px; height: 56px; font-size: 20px; }
+            .player-name { font-size: 20px; }
+            .player-position { font-size: 11px; }
+            
+            .nav { display: block; }
+            .mobile-nav { display: none; }
+            
+            main { padding: 24px 0 40px; }
+            
+            .card { padding: 16px; border-radius: 12px; margin-bottom: 14px; }
+            .card-title { font-size: 15px; }
+            
+            .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+            .stat-card { padding: 14px; }
+            .stat-label { font-size: 10px; }
+            .stat-value { font-size: 26px; }
+            
+            .chart-container { height: 220px; }
+            .chart-container.tiny { height: 160px; }
+            
+            .skills-grid { grid-template-columns: repeat(4, 1fr); }
+            
+            .score { font-size: 28px; }
+            .team-name { font-size: 16px; }
+            
+            .leg-value { font-size: 32px; }
+            .leg-chart { width: 80px; height: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabecera -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="avatar">BG</div>
+                <div>
+                    <h1 class="player-name">Brian Garrido Rellán</h1>
+                    <span class="player-position">Centrocampista Central</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Navegación Escritorio -->
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="resumen">Resumen</button>
+                <button class="nav-tab" data-tab="tecnico">Análisis Técnico</button>
+                <button class="nav-tab" data-tab="habilidades">Habilidades</button>
+                <button class="nav-tab" data-tab="conclusiones">Conclusiones</button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Contenido -->
+    <main>
+        <div class="container">
+            <!-- RESUMEN -->
+            <div id="resumen" class="tab-content active">
+                <div class="card match-card">
+                    <p class="match-info">Partido vs Liestal • 17 Enero 2026</p>
+                    <div class="match-score">
+                        <span class="team-name">Mi Equipo</span>
+                        <span class="score">2 - 1</span>
+                        <span class="team-name">Liestal</span>
+                    </div>
+                    <p class="match-time">21 minutos jugados</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card highlight">
+                        <div class="stat-label">Posesiones</div>
+                        <div class="stat-value">15</div>
+                    </div>
+                    <div class="stat-card highlight">
+                        <div class="stat-label">Un Toque</div>
+                        <div class="stat-value">10</div>
+                        <div class="stat-subtitle">66.7%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Lanzamientos</div>
+                        <div class="stat-value">15</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Ritmo</div>
+                        <div class="stat-value">93.9</div>
+                        <div class="stat-subtitle">m/min</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title">Detalles del Partido</h3>
+                    <div class="foot-stats">
+                        <div class="foot-stat-card left">
+                            <div class="foot-title">Pie Izquierdo</div>
+                            <div class="foot-stat-row"><span>Toques</span><span>6 (26%)</span></div>
+                            <div class="foot-stat-row"><span>Lanzamientos</span><span>1 (7%)</span></div>
+                            <div class="foot-stat-row"><span>Potencia</span><span>55.1 km/h</span></div>
+                        </div>
+                        <div class="foot-stat-card right">
+                            <div class="foot-title">Pie Derecho (Dom.)</div>
+                            <div class="foot-stat-row"><span>Toques</span><span>17 (74%)</span></div>
+                            <div class="foot-stat-row"><span>Lanzamientos</span><span>14 (93%)</span></div>
+                            <div class="foot-stat-row"><span>Potencia</span><span>58.7 km/h</span></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title">Toques por Sesión</h3>
+                    <div class="chart-container">
+                        <canvas id="chartToques"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title">Uso de Piernas (Promedio)</h3>
+                    <div class="leg-usage">
+                        <div class="leg-stat">
+                            <div class="leg-value left">27%</div>
+                            <div class="leg-label">Izquierda</div>
+                        </div>
+                        <canvas id="chartPiernas" class="leg-chart"></canvas>
+                        <div class="leg-stat">
+                            <div class="leg-value right">73%</div>
+                            <div class="leg-label">Derecha</div>
+                        </div>
+                    </div>
+                    <p style="text-align:center;color:#64748b;font-size:9px;">Mejor sesión bilateral: 18 Ene (47%-53%)</p>
+                </div>
+            </div>
+            
+            <!-- ANÁLISIS TÉCNICO -->
+            <div id="tecnico" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card highlight">
+                        <div class="stat-label">Un Toque</div>
+                        <div class="stat-value">66.7%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Máx. Toques</div>
+                        <div class="stat-value">608</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Variabilidad</div>
+                        <div class="stat-value">±182</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Potencia Tiro</div>
+                        <div class="stat-value">61.6</div>
+                        <div class="stat-subtitle">km/h máx</div>
+                    </div>
+                </div>
+                
+                <div class="sw-card strength">
+                    <div class="sw-header">
+                        <div class="sw-icon">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <span class="sw-title">Fortalezas Técnicas</span>
+                    </div>
+                    <ul class="sw-list">
+                        <li>Alto volumen de contactos (hasta +94% vs media)</li>
+                        <li>Juego a un toque activo (66.7% en partido)</li>
+                        <li>Bilateralidad demostrada (47%-53% el 18 Ene)</li>
+                        <li>Buena potencia de tiro (61.6 km/h)</li>
+                    </ul>
+                </div>
+                
+                <div class="sw-card weakness">
+                    <div class="sw-header">
+                        <div class="sw-icon">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        </div>
+                        <span class="sw-title">Áreas de Mejora</span>
+                    </div>
+                    <ul class="sw-list">
+                        <li>Dominancia pierna derecha (73-77%)</li>
+                        <li>Variabilidad entre sesiones</li>
+                        <li>Solo 1 posesión larga en partido</li>
+                        <li>Lanzamientos izquierda muy bajos (7%)</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title">Evolución Pierna Izquierda</h3>
+                    <div class="chart-container tiny">
+                        <canvas id="chartEvolucion"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- HABILIDADES -->
+            <div id="habilidades" class="tab-content">
+                <div class="skills-grid">
+                    <div class="skill-card">
+                        <div class="skill-score amber">82</div>
+                        <div class="skill-name">Agilidad</div>
+                        <div class="skill-detail">9 giros intensos</div>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-score purple">62</div>
+                        <div class="skill-name">Potencia</div>
+                        <div class="skill-detail">13 accel. intensas</div>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-score green">57</div>
+                        <div class="skill-name">Ambos Pies</div>
+                        <div class="skill-detail">Partido</div>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-score blue">24.5</div>
+                        <div class="skill-name">Vel. Máxima</div>
+                        <div class="skill-detail">km/h</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title">Agilidad (Puntuación: 82)</h3>
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Giros a la izquierda</span>
+                            <span class="progress-value">20</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill green" style="width:53%"></div></div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Giros a la derecha</span>
+                            <span class="progress-value">18</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill blue" style="width:47%"></div></div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Vueltas atrás</span>
+                            <span class="progress-value">11</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill amber" style="width:30%"></div></div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Vel. entrada giro</span>
+                            <span class="progress-value">13 km/h</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill purple" style="width:65%"></div></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title">Rendimiento Físico (Partido)</h3>
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Distancia Total</span>
+                            <span class="progress-value">2.1 km</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill green" style="width:70%"></div></div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Distancia Sprint</span>
+                            <span class="progress-value">265 m</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill blue" style="width:65%"></div></div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Aceleraciones/Deceleraciones</span>
+                            <span class="progress-value">30</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill amber" style="width:60%"></div></div>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Máx. Distancia</div>
+                        <div class="stat-value">7.3</div>
+                        <div class="stat-subtitle">km (22 Ene)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Máx. Sprint</div>
+                        <div class="stat-value">676</div>
+                        <div class="stat-subtitle">m (29 Ene)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Máx. Acl/Decl</div>
+                        <div class="stat-value">108</div>
+                        <div class="stat-subtitle">(22 Ene)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Esprints</div>
+                        <div class="stat-value">93</div>
+                        <div class="stat-subtitle">máximo</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- CONCLUSIONES -->
+            <div id="conclusiones" class="tab-content">
+                <div class="profile-card">
+                    <h3 class="profile-title">Perfil del Jugador</h3>
+                    <p class="profile-text">
+                        Brian Garrido Rellán es un centrocampista con <strong class="green">alta participación en el juego</strong> durante los entrenamientos. En partido (21 min) demostró <strong class="green">predisposición al juego a un toque</strong> (66.7%).
+                    </p>
+                    <p class="profile-text">
+                        Destaca su <strong class="green">puntuación de agilidad de 82</strong>. Presenta <strong class="amber">dominancia de pierna derecha</strong> (73-77%), aunque mostró capacidad bilateral en sesiones específicas.
+                    </p>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title">Aspectos a Mejorar</h3>
+                    
+                    <div class="improvement-item">
+                        <span class="improvement-number">1</span>
+                        <div>
+                            <div class="improvement-title">Desarrollo Pie Izquierdo</div>
+                            <div class="improvement-desc">Solo 7% de lanzamientos con izquierda. Objetivo: mínimo 30%.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="improvement-item">
+                        <span class="improvement-number">2</span>
+                        <div>
+                            <div class="improvement-title">Consistencia</div>
+                            <div class="improvement-desc">Reducir variabilidad de toques (rango: 216-608).</div>
+                        </div>
+                    </div>
+                    
+                    <div class="improvement-item">
+                        <span class="improvement-number">3</span>
+                        <div>
+                            <div class="improvement-title">Posesiones Largas</div>
+                            <div class="improvement-desc">Solo 1 posesión larga en partido. Mejorar retención.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="improvement-item">
+                        <span class="improvement-number">4</span>
+                        <div>
+                            <div class="improvement-title">Potencia Bilateral</div>
+                            <div class="improvement-desc">Diferencia de 3.6 km/h entre pies. Igualar potencia.</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="footer">
+                    <p>Análisis elaborado con datos de Playermaker</p>
+                    <p>Período: 15 Enero - 02 Febrero 2026 • 9 entrenamientos + 1 partido</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Navegación Móvil -->
+    <div class="mobile-nav">
+        <div class="mobile-nav-inner">
+            <button class="mobile-tab active" data-tab="resumen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Resumen
+            </button>
+            <button class="mobile-tab" data-tab="tecnico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                Técnico
+            </button>
+            <button class="mobile-tab" data-tab="habilidades">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                Habilidad
+            </button>
+            <button class="mobile-tab" data-tab="conclusiones">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Conclusión
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // Navegación
+        document.querySelectorAll('.nav-tab, .mobile-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.dataset.tab;
+                document.querySelectorAll('.nav-tab, .mobile-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll(`[data-tab="${target}"]`).forEach(t => t.classList.add('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(target).classList.add('active');
+            });
+        });
+        
+        // Configuración Chart.js
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.borderColor = '#334155';
+        Chart.defaults.font.family = 'Inter';
+        Chart.defaults.font.size = 9;
+        
+        const fechas = ['15/01', '18/01', '20/01', '22/01', '24/01', '27/01', '29/01', '01/02', '02/02'];
+        const toques = [340, 325, 396, 608, 415, 345, 340, 524, 216];
+        const media = [190, 265, 285, 313, 372, 379, 405, 405, 438];
+        const izquierda = [19, 47, 21, 23, 36, 23, 23, 35, 22];
+        
+        // Gráfico Toques
+        new Chart(document.getElementById('chartToques'), {
+            type: 'bar',
+            data: {
+                labels: fechas,
+                datasets: [
+                    { label: 'Toques', data: toques, backgroundColor: '#10b981', borderRadius: 3 },
+                    { label: 'Media', data: media, backgroundColor: '#3b82f6', borderRadius: 3 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 8, boxWidth: 10, font: { size: 9 } } }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#334155' }, ticks: { font: { size: 8 } } },
+                    x: { grid: { display: false }, ticks: { font: { size: 8 } } }
+                }
+            }
+        });
+        
+        // Gráfico Piernas
+        new Chart(document.getElementById('chartPiernas'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Izquierda', 'Derecha'],
+                datasets: [{ data: [27, 73], backgroundColor: ['#10b981', '#3b82f6'], borderWidth: 0 }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                cutout: '55%',
+                plugins: { legend: { display: false } }
+            }
+        });
+        
+        // Gráfico Evolución
+        new Chart(document.getElementById('chartEvolucion'), {
+            type: 'line',
+            data: {
+                labels: fechas,
+                datasets: [{
+                    label: '% Izquierda',
+                    data: izquierda,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16,185,129,0.1)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 2,
+                    pointBackgroundColor: '#10b981'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { min: 0, max: 50, grid: { color: '#334155' }, ticks: { font: { size: 8 } } },
+                    x: { grid: { display: false }, ticks: { font: { size: 8 } } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
